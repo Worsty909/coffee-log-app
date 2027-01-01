@@ -7,6 +7,7 @@ import { RatingInput } from "@/components/beans/RatingInput";
 import { NumberField } from "@/components/ui/NumberField";
 import { applyBrewEdit, changeDerivedField, type BrewField, type BrewValues } from "@/lib/brew-math";
 import { durationToInput, parseDuration } from "@/lib/format";
+import { initialPlan, type BrewFormPrefill } from "@/lib/brew-prefill";
 import { formatGrind, shiftGrind, type GrindSetting } from "@/lib/grind";
 import Link from "next/link";
 import { RatioCalculator } from "./RatioCalculator";
@@ -32,22 +33,6 @@ export type PressureProfileOption = {
   waterTempC: number | null;
   phases: TimerPhase[];
 };
-
-export type BrewFormPrefill = {
-  methodId: string;
-  profileId: string | null;
-  doseGrams: number;
-  yieldGrams: number;
-  grind: GrindSetting | null;
-  waterTempC: number | null;
-  // Vyplněné jen při editaci existujícího receptu — nový recept tyhle
-  // hodnoty nemá čím předvyplnit.
-  rating?: number | null;
-  notes?: string | null;
-  actualTotalSeconds?: number | null;
-  targetTotalSeconds?: number | null;
-  bloomSeconds?: number | null;
-} | null;
 
 type BrewFormProps = {
   methods: BrewMethodOption[];
@@ -113,9 +98,8 @@ export function BrewForm({
   const isEspresso = method?.kind === "ESPRESSO";
 
   const methodProfiles = profiles.filter((p) => p.methodId === methodId);
-  const [profileId, setProfileId] = useState<string | null>(
-    prefill?.profileId ?? methodProfiles[0]?.id ?? null,
-  );
+  const plan = initialPlan(prefill, methodProfiles);
+  const [profileId, setProfileId] = useState<string | null>(plan.profileId);
   const profile = methodProfiles.find((p) => p.id === profileId) ?? null;
 
   const initialDose =
@@ -126,14 +110,14 @@ export function BrewForm({
 
   const [values, setValues] = useState<BrewValues>({
     dose: String(initialDose),
-    yield: String(Number((initialDose * initialRatio).toFixed(1))),
+    yield: String(prefill?.yieldGrams ?? Number((initialDose * initialRatio).toFixed(1))),
     ratio: String(Number(initialRatio.toFixed(3))),
   });
   const [derived, setDerived] = useState<BrewField>("yield");
 
   const [grind, setGrind] = useState<GrindSetting>(prefill?.grind ?? settings.baseGrind);
   const [waterTemp, setWaterTemp] = useState(
-    String(prefill?.waterTempC ?? profile?.waterTempC ?? ""),
+    String((prefill ? prefill.waterTempC : profile?.waterTempC) ?? ""),
   );
   // Časy držíme jako text ("32" i "2:45") — na sekundy je převede až
   // validace při ukládání (viz lib/validation/recipe.ts). Při editaci se
@@ -143,12 +127,8 @@ export function BrewForm({
   );
   // Bez vybraného receptu si cílový čas a bloom zadáváš sám; s receptem
   // je oboje dané jeho fázemi.
-  const [manualTargetTime, setManualTargetTime] = useState(
-    prefill?.targetTotalSeconds != null ? durationToInput(prefill.targetTotalSeconds) : "2:30",
-  );
-  const [manualBloomTime, setManualBloomTime] = useState(
-    prefill?.bloomSeconds != null ? durationToInput(prefill.bloomSeconds) : "30",
-  );
+  const [manualTargetTime, setManualTargetTime] = useState(plan.target);
+  const [manualBloomTime, setManualBloomTime] = useState(plan.bloom);
 
   // Recept doporučuje posun mletí oproti tvému běžnému espresso
   // nastavení — turbo shot výrazně hrubší, klasika beze změny.

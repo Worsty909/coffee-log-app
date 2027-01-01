@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { baseGrindSetting, getSettings } from "@/lib/settings";
-import { BrewForm, type BrewFormPrefill } from "@/components/brew/BrewForm";
+import { BrewForm } from "@/components/brew/BrewForm";
+import { brewPrefill } from "@/lib/brew-prefill";
 import { createRecipe } from "@/lib/actions/recipes";
 
 // Deník se mění při každém uložení, takže stránku renderujeme vždy
@@ -31,32 +32,14 @@ export default async function NewBrewPage({
     beanId
       ? prisma.recipe.findFirst({
           where: recipeId ? { id: recipeId, beanId } : { beanId },
-          orderBy: { brewedAt: "desc" },
+          orderBy: [{ brewedAt: "desc" }, { id: "desc" }],
         })
       : null,
   ]);
 
   const bean = beanId ? beans.find((item) => item.id === beanId) : null;
 
-  const prefill: BrewFormPrefill = lastRecipe
-    ? {
-        methodId: lastRecipe.methodId,
-        profileId: lastRecipe.profileId,
-        doseGrams: lastRecipe.doseGrams,
-        yieldGrams: lastRecipe.yieldGrams,
-        grind:
-          lastRecipe.grindRotations !== null &&
-          lastRecipe.grindNumber !== null &&
-          lastRecipe.grindClicks !== null
-            ? {
-                rotations: lastRecipe.grindRotations,
-                number: lastRecipe.grindNumber,
-                clicks: lastRecipe.grindClicks,
-              }
-            : null,
-        waterTempC: lastRecipe.waterTempC,
-      }
-    : null;
+  const prefill = lastRecipe ? brewPrefill(lastRecipe, "repeat") : null;
 
   return (
     <div className="space-y-5">
@@ -78,10 +61,11 @@ export default async function NewBrewPage({
       </header>
 
       <BrewForm
+        key={lastRecipe?.id ?? beanId}
         methods={methods}
         profiles={profiles}
         beans={beans}
-        initialBeanId={beanId}
+        initialBeanId={bean?.id}
         settings={{
           grinderName: settings.grinderName,
           brewerName: settings.brewerName,
