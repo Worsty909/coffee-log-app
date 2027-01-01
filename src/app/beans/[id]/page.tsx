@@ -5,6 +5,8 @@ import { processLabels, roastLevelLabels } from "@/lib/validation/bean";
 import { deleteBean } from "@/lib/actions/beans";
 import { DeleteBeanButton } from "@/components/beans/DeleteBeanButton";
 import { RatingDisplay } from "@/components/beans/RatingDisplay";
+import { RecipeComparison } from "@/components/beans/RecipeComparison";
+import { bestRated, comparisonItem } from "@/lib/recipe-comparison";
 import { RecipeHistoryList } from "@/components/beans/RecipeHistoryList";
 import { getAdvice } from "@/lib/recommendation";
 import { getFreshness } from "@/lib/freshness";
@@ -25,13 +27,14 @@ export default async function BeanDetailPage({
 
   const recipes = await prisma.recipe.findMany({
     where: { beanId: id },
-    orderBy: { brewedAt: "desc" },
+    orderBy: [{ brewedAt: "desc" }, { id: "desc" }],
     include: {
       method: { select: { name: true } },
       profile: { select: { name: true } },
     },
   });
 
+  const comparison = bestRated(recipes.slice(1)) ?? recipes[1];
   const advice = getAdvice(recipes);
   const freshness = getFreshness(bean.roastDate);
 
@@ -119,6 +122,12 @@ export default async function BeanDetailPage({
           Historie receptů{recipes.length > 0 && ` (${recipes.length})`}
         </h2>
         <div className="mt-3">
+          {comparison && (
+            <RecipeComparison
+              items={recipes.map((recipe, index) => comparisonItem(recipe, recipes.length - index))}
+              previousId={comparison.id}
+            />
+          )}
           <RecipeHistoryList recipes={recipes} />
         </div>
       </section>

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { baseGrindSetting, getSettings } from "@/lib/settings";
-import { BrewForm, type BrewFormPrefill } from "@/components/brew/BrewForm";
+import { BrewForm } from "@/components/brew/BrewForm";
+import { brewPrefill } from "@/lib/brew-prefill";
 import { updateRecipe } from "@/lib/actions/recipes";
 
 export const dynamic = "force-dynamic";
@@ -36,25 +37,6 @@ export default async function EditRecipePage({
     getSettings(),
   ]);
 
-  // Předvyplní se přímo hodnotami tohoto receptu — na rozdíl od nového
-  // receptu, kde "prefill" jen navrhuje výchozí bod z posledního pokusu.
-  const prefill: BrewFormPrefill = {
-    methodId: recipe.methodId,
-    profileId: recipe.profileId,
-    doseGrams: recipe.doseGrams,
-    yieldGrams: recipe.yieldGrams,
-    grind:
-      recipe.grindRotations !== null && recipe.grindNumber !== null && recipe.grindClicks !== null
-        ? { rotations: recipe.grindRotations, number: recipe.grindNumber, clicks: recipe.grindClicks }
-        : null,
-    waterTempC: recipe.waterTempC,
-    rating: recipe.rating,
-    notes: recipe.notes,
-    actualTotalSeconds: recipe.actualTotalSeconds,
-    targetTotalSeconds: recipe.targetTotalSeconds,
-    bloomSeconds: recipe.bloomSeconds,
-  };
-
   return (
     <div className="space-y-5">
       <header>
@@ -77,7 +59,7 @@ export default async function EditRecipePage({
           defaultDoseGrams: settings.defaultDoseGrams,
           baseGrind: baseGrindSetting(settings),
         }}
-        prefill={prefill}
+        prefill={brewPrefill(recipe, "edit")}
         action={updateRecipe.bind(null, recipe.id)}
         submitLabel="Uložit změny"
       />

@@ -1,41 +1,12 @@
 import Link from "next/link";
 import { formatSeconds } from "@/lib/format";
-import { describeGrindDelta, formatGrind, type GrindSetting } from "@/lib/grind";
+import { describeGrindDelta, formatGrind } from "@/lib/grind";
+import { recipeGrind } from "@/lib/recommendation";
+import { bestRated, type HistoryRecipe } from "@/lib/recipe-comparison";
 import { deleteRecipe } from "@/lib/actions/recipes";
 import { DeleteRecipeButton } from "./DeleteRecipeButton";
 
-type RecipeListItem = {
-  id: string;
-  beanId: string;
-  ratio: number;
-  doseGrams: number;
-  yieldGrams: number;
-  grindRotations: number | null;
-  grindNumber: number | null;
-  grindClicks: number | null;
-  grindNote: string | null;
-  waterTempC: number | null;
-  actualTotalSeconds: number | null;
-  targetTotalSeconds: number | null;
-  rating: number | null;
-  notes: string | null;
-  brewedAt: Date;
-  method: { name: string };
-  profile: { name: string } | null;
-};
-
-function grindOf(recipe: RecipeListItem): GrindSetting | null {
-  if (recipe.grindRotations === null || recipe.grindNumber === null || recipe.grindClicks === null) {
-    return null;
-  }
-  return {
-    rotations: recipe.grindRotations,
-    number: recipe.grindNumber,
-    clicks: recipe.grindClicks,
-  };
-}
-
-export function RecipeHistoryList({ recipes }: { recipes: RecipeListItem[] }) {
+export function RecipeHistoryList({ recipes }: { recipes: HistoryRecipe[] }) {
   if (recipes.length === 0) {
     return (
       <p className="empty">
@@ -47,20 +18,17 @@ export function RecipeHistoryList({ recipes }: { recipes: RecipeListItem[] }) {
   // Nejlíp hodnocený pokus (při shodě ten novější) — má smysl ho
   // vyznačit, až když je s čím srovnávat.
   const rated = recipes.filter((recipe) => recipe.rating !== null);
-  const bestId =
-    rated.length >= 2
-      ? rated.reduce((best, recipe) => (recipe.rating! > best.rating! ? recipe : best)).id
-      : null;
+  const bestId = rated.length >= 2 ? bestRated(rated)?.id : null;
 
   return (
     <ul className="space-y-2">
       {recipes.map((recipe, index) => {
-        const grind = grindOf(recipe);
+        const grind = recipeGrind(recipe);
         // Rozdíl proti *předchozímu* pokusu (v seznamu je novější první,
         // takže předchozí je ten pod ním) — díky tomu je na první pohled
         // vidět, co se mezi pokusy změnilo.
         const previous = recipes[index + 1];
-        const previousGrind = previous ? grindOf(previous) : null;
+        const previousGrind = previous ? recipeGrind(previous) : null;
         const grindDelta =
           grind && previousGrind ? describeGrindDelta(previousGrind, grind) : null;
 

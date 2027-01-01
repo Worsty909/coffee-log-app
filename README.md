@@ -47,7 +47,13 @@ instalovaná appka.
   zrno ještě odpočívá, je v nejlepší formě, nebo už vyprchává.
 - **Historie receptů**: nejlíp hodnocený pokus je vyznačený a kterýkoli
   recept jde tlačítkem „Zopakovat" použít jako výchozí bod nové přípravy.
-  Seznam zrnek jde prohledávat (od šesti zrnek výš) a ukazuje nejlepší
+  U ruční přípravy se přenese i cílový čas a bloom. Naměřený čas,
+  poznámky a hodnocení vyplníš až pro nový šálek.
+- **Porovnání příprav** najdeš v historii zrnka od druhého pokusu.
+  Vedle posledního šálku se ukáže nejlepší starší pokus (bez hodnocení
+  ten předchozí). Oba můžeš změnit, rozdíly jsou zvýrazněné a každý
+  šálek jde rovnou zopakovat.
+- **Seznam zrnek** jde prohledávat (od šesti zrnek výš) a ukazuje nejlepší
   dosažené hodnocení.
 - **Časovač** měří podle hodin (nezpožďuje se na pozadí), během měření
   nenechá zhasnout displej a přechod fáze ohlásí pípnutím, probliknutím
