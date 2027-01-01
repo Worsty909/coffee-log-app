@@ -49,6 +49,8 @@ enum MethodKind {
 
 // Profil jedné dávky zrnkové kávy — základní "karta" v deníku.
 model Bean {
+  buyAgain Boolean @default(false)
+  bags Bag[]
   id            String     @id @default(cuid())
   roaster       String // pražírna
   coffeeName    String // název kávy tak, jak ji pražírna pojmenovala
@@ -145,7 +147,25 @@ model PressurePhase {
 
 // Konkrétní recept/pokus přípravy daného zrnka danou metodou.
 // Jedno zrnko má typicky víc receptů v čase, jak se ladí postup.
+model Bag {
+  id String @id @default(cuid())
+  beanId String
+  bean Bean @relation(fields: [beanId], references: [id], onDelete: Cascade)
+  grams Int
+  priceHaler Int?
+  openedAt DateTime @default(now())
+  frozen Boolean @default(false)
+  archived Boolean @default(false)
+  recipes Recipe[]
+
+  @@unique([id, beanId])
+  @@index([beanId])
+}
+
 model Recipe {
+  bagId String?
+  bag Bag? @relation(fields: [bagId], references: [id], onDelete: SetNull)
+  @@index([bagId])
   id     String @id @default(cuid())
   bean   Bean   @relation(fields: [beanId], references: [id], onDelete: Cascade)
   beanId String

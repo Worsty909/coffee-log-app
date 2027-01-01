@@ -8,6 +8,7 @@ const recipe = {
   methodId: "v60",
   method: { name: "V60" },
   profileId: null,
+  bagId: null,
   profile: null,
   doseGrams: 15,
   yieldGrams: 240,

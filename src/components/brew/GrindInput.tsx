@@ -73,7 +73,7 @@ export function GrindInput({
           </div>
         ))}
 
-        <p className="pb-2 pl-2 text-sm text-stone-500">= {formatGrind(value)}</p>
+        <p className="hidden pb-2 pl-2 text-sm sm:block text-stone-500">= {formatGrind(value)}</p>
       </div>
 
       {compareTo && (

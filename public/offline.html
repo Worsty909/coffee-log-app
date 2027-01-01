@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Offline příprava · Coffee Log</title>
+<style>
+*{box-sizing:border-box}body{max-width:32rem;margin:2rem auto;padding:0 1rem;background:#171311;color:#f8f2e7;font:1rem/1.5 system-ui;color-scheme:dark}
+form{display:grid;gap:1rem}input,select,button,textarea{display:block;width:100%;padding:.75rem;border-radius:.65rem;border:1px solid #705f4d;background:#251f1b;color:inherit;font:inherit}
+button{background:#ffb249;color:#271c0b;font-weight:bold}a,h1{color:#ffb249}label{min-width:0}
+</style>
+<h1>Offline příprava</h1>
+<p>Údaje zůstanou v tomto prohlížeči do synchronizace. Po připojení otevři deník a přihlas se.</p>
+<form hidden id="brew" style="display:none">
+<label>Káva<select required name="beanId"></select></label>
+<label>Balení<select name="bagId"></select></label>
+<label>Metoda<select required name="methodId"></select></label>
+<label>Profil<select name="profileId"></select></label>
+<label>Dávka (g)<input required type="number" step="any" min="0.01" max="10000" name="doseGrams" value="18"></label>
+<label>Výdej nebo voda (g)<input required type="number" step="any" min="0.01" max="100000" name="yieldGrams" value="36"></label>
+<label>Čas (s)<input type="number" min="0" max="86400" name="actualTotalSeconds"></label>
+<label>Mletí<input name="grindNote" maxlength="120"></label>
+<label>Hodnocení (1–5)<input type="number" min="1" max="5" name="rating"></label>
+<label>Poznámky<textarea maxlength="3000" name="notes"></textarea></label>
+<button>Uložit do fronty</button>
+</form>
+<p id="status" role="status"></p>
+<a href="/">Otevřít deník a synchronizovat</a>
+<script src="/offline.js"></script>
+</html>

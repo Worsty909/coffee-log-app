@@ -35,7 +35,7 @@ export function RecipeHistoryList({ recipes }: { recipes: HistoryRecipe[] }) {
         return (
           <li
             key={recipe.id}
-            className={`rounded-xl border bg-stone-900/60 p-4 ${
+            className={`rounded-xl border bg-surface p-4 ${
               recipe.id === bestId ? "border-amber-800/70" : "border-stone-800"
             }`}
           >
@@ -60,6 +60,10 @@ export function RecipeHistoryList({ recipes }: { recipes: HistoryRecipe[] }) {
                 {recipe.doseGrams} → {recipe.yieldGrams} g
                 <span className="text-stone-600"> (1:{Number(recipe.ratio.toFixed(2))})</span>
               </span>
+              {recipe.bag?.priceHaler != null && <span>
+                {(recipe.bag.priceHaler * recipe.doseGrams / recipe.bag.grams / 100)
+                  .toLocaleString("cs-CZ", { style: "currency", currency: "CZK" })}
+              </span>}
               {grind && (
                 <span>
                   mletí {formatGrind(grind)}

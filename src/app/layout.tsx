@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { ThemeButton } from "@/components/layout/ThemeButton";
+import { OfflineSync } from "@/components/offline/OfflineSync";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { BottomNav, TopNav } from "@/components/layout/NavLinks";
 import { CupIcon } from "@/components/ui/icons";
@@ -37,27 +40,31 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const light = (await cookies()).get("appearance")?.value === "light";
   return (
     <html
       lang="cs"
+      data-theme={light ? "light" : "dark"}
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-[#14110f]/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
-          <nav className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
+        <header className="sticky top-0 z-30 border-b border-line bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+          <nav className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
             <Link href="/" className="flex items-center gap-2 text-amber-500">
               <CupIcon className="h-6 w-6" />
               <span className="font-display text-lg font-semibold tracking-tight">Coffee Log</span>
             </Link>
             <TopNav />
+            <ThemeButton initialLight={light} />
           </nav>
         </header>
         {/* Spodní odsazení na mobilu dělá místo pevné navigační liště. */}
-        <main className="rise-in mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-28 sm:pb-10">
+        <main className="rise-in mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28 sm:pb-10">
           {children}
         </main>
         <BottomNav />
+        <OfflineSync />
       </body>
     </html>
   );

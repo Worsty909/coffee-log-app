@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { Bags } from "@/components/beans/Bags";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { processLabels, roastLevelLabels } from "@/lib/validation/bean";
-import { deleteBean } from "@/lib/actions/beans";
+import { deleteBean, setBuyAgain } from "@/lib/actions/beans";
 import { DeleteBeanButton } from "@/components/beans/DeleteBeanButton";
 import { RatingDisplay } from "@/components/beans/RatingDisplay";
 import { RecipeComparison } from "@/components/beans/RecipeComparison";
 import { bestRated, comparisonItem } from "@/lib/recipe-comparison";
 import { RecipeHistoryList } from "@/components/beans/RecipeHistoryList";
-import { getAdvice } from "@/lib/recommendation";
+import { dial } from "@/lib/dial";
+import { BeanCharts } from "@/components/beans/BeanCharts";
 import { getFreshness } from "@/lib/freshness";
 
 export const dynamic = "force-dynamic";
@@ -29,13 +31,15 @@ export default async function BeanDetailPage({
     where: { beanId: id },
     orderBy: [{ brewedAt: "desc" }, { id: "desc" }],
     include: {
-      method: { select: { name: true } },
+      method: { select: { name: true, kind: true } },
+      bag: { select: { grams: true, priceHaler: true } },
       profile: { select: { name: true } },
     },
   });
 
   const comparison = bestRated(recipes.slice(1)) ?? recipes[1];
-  const advice = getAdvice(recipes);
+  const { text } = dial(recipes.filter(r => r.method.kind === "ESPRESSO"));
+  const advice = text ? [{ text }] : [];
   const freshness = getFreshness(bean.roastDate);
 
   return (
@@ -62,6 +66,12 @@ export default async function BeanDetailPage({
         </div>
       </header>
 
+      <form action={setBuyAgain.bind(null, id, !bean.buyAgain)}>
+        <button className="btn btn-secondary" aria-pressed={bean.buyAgain}>
+          {bean.buyAgain ? "✓ Odebrat z nákupního seznamu" : "+ Koupit znovu"}
+        </button>
+      </form>
+      <Bags beanId={id} />
       {bean.photoUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- lokální upload, ne optimalizovaný Next Image zdroj
         <img
@@ -97,6 +107,7 @@ export default async function BeanDetailPage({
         <RatingDisplay label="Dochuť" value={bean.aftertaste} />
       </div>
 
+      <BeanCharts bean={bean} recipes={recipes} />
       {bean.notes && (
         <div>
           <p className="eyebrow">Poznámky</p>
@@ -109,7 +120,7 @@ export default async function BeanDetailPage({
           {advice.map((item, index) => (
             <p
               key={index}
-              className="rounded-2xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 text-sm leading-relaxed text-amber-100"
+              className="rounded-2xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 text-sm leading-relaxed text-foreground"
             >
               {item.text}
             </p>

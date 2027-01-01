@@ -12,6 +12,7 @@ export default async function BeansPage() {
     include: { recipes: { select: { rating: true } } },
   });
 
+  const shopping = beans.filter(b => b.buyAgain);
   const items: BeanListItem[] = beans.map((bean) => {
     const ratings = bean.recipes.flatMap((recipe) => (recipe.rating === null ? [] : [recipe.rating]));
     const freshness = getFreshness(bean.roastDate);
@@ -40,6 +41,11 @@ export default async function BeansPage() {
         </Link>
       </header>
 
+      {shopping.length > 0 && <section className="card space-y-2 p-4">
+        <h2 className="section-title">Koupit znovu · {shopping.length}</h2>
+        {shopping.map(b => <Link className="block py-1 text-sm text-amber-500" key={b.id}
+          href={`/beans/${b.id}`}>{b.roaster} · {b.coffeeName} →</Link>)}
+      </section>}
       {items.length === 0 ? (
         <p className="empty">
           Zatím tu nic není. Přidej první zrnko tlačítkem výše.

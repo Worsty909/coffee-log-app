@@ -24,7 +24,9 @@ export default async function NewBrewPage({
     }),
     prisma.bean.findMany({
       orderBy: { createdAt: "desc" },
-      select: { id: true, roaster: true, coffeeName: true },
+      select: { id: true, roaster: true, coffeeName: true, roastLevel: true,
+        bags: { where: { archived: false, frozen: false }, orderBy: { openedAt: "asc" },
+          include: { recipes: { select: { doseGrams: true } } } } },
     }),
     getSettings(),
     // Výchozí bod nového pokusu: buď konkrétní recept z historie

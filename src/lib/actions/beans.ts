@@ -16,6 +16,13 @@ export type BeanFormState = {
   error: string | null;
 };
 
+export async function setBuyAgain(id: string, buyAgain: boolean) {
+  await requireAuth();
+  await prisma.bean.update({ where: { id }, data: { buyAgain } });
+  revalidatePath("/beans");
+  revalidatePath(`/beans/${id}`);
+}
+
 function readBeanFormData(formData: FormData) {
   // Bereme celý formulář najednou místo vypisování jednotlivých polí —
   // jinak se snadno stane, že se přidá pole do schématu i formuláře, ale

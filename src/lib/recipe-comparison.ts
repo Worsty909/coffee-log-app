@@ -4,6 +4,7 @@ import { formatGrind } from "./grind";
 import { recipeGrind, type RecipeForAdvice } from "./recommendation";
 
 export type HistoryRecipe = RecipeForAdvice & {
+  bag?: { grams: number; priceHaler: number | null } | null;
   id: string;
   beanId: string;
   ratio: number;

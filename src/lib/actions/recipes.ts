@@ -7,6 +7,7 @@ import { recipeInputSchema } from "@/lib/validation/recipe";
 import { requireAuth } from "@/lib/auth/server";
 import { describeActionError } from "./errors";
 import { getSettings } from "@/lib/settings";
+import { lockAvailableBag } from "@/lib/bag-lock";
 
 export type RecipeFormState = {
   error: string | null;
@@ -25,13 +26,15 @@ export async function createRecipe(
     // za rok pořídíš jiný mlýnek, stará historie pořád dává smysl.
     const settings = await getSettings();
 
-    const recipe = await prisma.recipe.create({
-      data: {
-        ...data,
-        grinderLabel: settings.grinderName,
-        brewerLabel: settings.brewerName,
-      },
+    const bagId = formData.get("bagId") || null;
+    const recipe = await prisma.$transaction(async tx => {
+      if (bagId !== null && (typeof bagId !== "string" ||
+        !await lockAvailableBag(tx, bagId, data.beanId))) return null;
+      return tx.recipe.create({
+        data: { ...data, bagId, grinderLabel: settings.grinderName, brewerLabel: settings.brewerName },
+      });
     });
+    if (!recipe) return { error: "Vybrané balení již není dostupné." };
     beanId = recipe.beanId;
   } catch (error) {
     return { error: describeActionError(error) };
@@ -53,7 +56,7 @@ export async function updateRecipe(
     // Vybavení (grinderLabel/brewerLabel) se při editaci nepřepisuje —
     // je to snapshot toho, čím se opravdu vařilo, ne aktuální nastavení.
     // Oprava překlepu v receptu nemá měnit, jaké vybavení historie ukazuje.
-    const recipe = await prisma.recipe.update({ where: { id: recipeId }, data });
+    const recipe = await prisma.recipe.update({ where: { id: recipeId, beanId: data.beanId }, data });
     beanId = recipe.beanId;
   } catch (error) {
     return { error: describeActionError(error) };

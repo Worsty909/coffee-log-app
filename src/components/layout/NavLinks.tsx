@@ -2,18 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BeanIcon, CupIcon, GearIcon, HomeIcon, RecipeIcon } from "@/components/ui/icons";
+import { BeanIcon, CupIcon, GearIcon, HomeIcon } from "@/components/ui/icons";
+
+function ChartIcon({ className }: { className?: string }) {
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8" /></svg>;
+}
 
 const NAV = [
-  { href: "/", label: "Přehled", icon: HomeIcon },
+  { href: "/", label: "Dnes", icon: HomeIcon },
   { href: "/beans", label: "Zrnka", icon: BeanIcon },
   { href: "/brew/new", label: "Připravit", icon: CupIcon, primary: true },
-  { href: "/profiles", label: "Recepty", icon: RecipeIcon },
-  { href: "/settings", label: "Vybavení", icon: GearIcon },
+  { href: "/analytics", label: "Analýzy", icon: ChartIcon },
+  { href: "/settings", label: "Více", icon: GearIcon },
 ];
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
+  if (href === "/settings" && pathname.startsWith("/profiles")) return true;
   // Detail i editace zrnka spadají pod "Zrnka", proto porovnáváme
   // i začátek cesty, ne jen přesnou shodu. Úprava uvařeného receptu
   // (/recipes/…) patří k zrnku, ze kterého se na ni chodí.
@@ -62,7 +68,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Hlavní navigace"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#14110f]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {NAV.map((item) => {

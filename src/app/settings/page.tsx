@@ -1,4 +1,6 @@
 import { getSettings } from "@/lib/settings";
+import Link from "next/link";
+import { OfflineTools } from "@/components/offline/OfflineTools";
 import { logout } from "@/lib/actions/auth";
 import { SettingsForm } from "@/components/settings/SettingsForm";
 
@@ -16,7 +18,9 @@ export default async function SettingsPage() {
         </p>
       </header>
 
+      <Link href="/profiles" className="card block p-4">Recepty a tlakové profily →</Link>
       <SettingsForm settings={settings} />
+      <OfflineTools />
 
       <section className="space-y-3 card p-4">
         <div>

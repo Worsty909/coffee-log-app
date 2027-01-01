@@ -1,5 +1,44 @@
 # Coffee Log & Brew Calculator
 
+## Verze 2.0.0
+
+Před aktualizací existující instalace zálohuj PostgreSQL i fotografie. Po `npm ci`
+spusť proti správné databázi `npx prisma migrate deploy` a potom `npm run build`.
+Na existujících datech neopakuj seed, přepsal by úpravy vestavěných receptů.
+Staré přípravy zůstanou bez balení a nezmění dnešní zásoby.
+
+- **Dnes** ukazuje otevřené balení, spotřebu podle pražského času a poslední přípravy.
+  Aktuální mlýnek a kávovar určují, které pokusy se stejnou kávou a profilem lze porovnat.
+- **Zrnka** obsahují seznam Koupit znovu. Na detailu přidej balení s hmotností,
+  cenou v Kč a datem otevření. Cena šálku se počítá poměrně podle dávky.
+  Oprava či smazání přípravy přepočítá zůstatek. Zmrazená a archivovaná balení
+  se při novém zápisu nenabízejí. Přečerpání je vidět v detailu balení.
+- **Připravit** nabízí rychlý zápis i průchod nastavením, extrakcí a vyhodnocením.
+  U klasického espressa má historie přednost před návrhem podle pražení.
+  Výchozích 18 g přizpůsob košíku. Změna výdeje o 8 % podle chuti je návrh pro
+  další pokus. Graf ukazuje cílový tlak, nikoli odečet z páky.
+  Při skrytí či obnovení stránky se rozpracovaný nový zápis s vybranou kávou
+  ukládá v aktuální kartě na dvě hodiny. Běžící časovač se neobnovuje.
+- **Analýzy** ukazují spotřebu, známé náklady a hodnocení. Na detailu kávy
+  se po zadání všech čtyř chutí zobrazí radar, po dvou měřeních graf mletí.
+- **Více** sdružuje vybavení, profily, offline zápis a zálohy.
+  Doporučení fungují bez externí AI, klíče a Bluetooth.
+
+### Offline zápis a obnova
+
+Na vlastním zařízení přes HTTPS nebo localhost vyber **Připravit offline seznam**.
+Po změnách zásob jej aktualizuj. Bez připojení je dostupný zjednodušený formulář.
+Seznam je uložený bez šifrování a bez kontroly PINu. Otevření přihlašovací
+stránky jej odstraní. Neodeslané zápisy zůstanou v místním úložišti, dokud
+deník po přihlášení nepotvrdí jejich přijetí. Před vymazáním dat prohlížeče
+ověř ve Více přes Synchronizovat, že nezbývá žádný zápis. Pokud mezitím
+došlo k archivaci balení, vrať je před synchronizací do zásob.
+
+Záloha JSON (max. 8 MiB) obsahuje soukromá data včetně nastavení, nikoli PIN
+ani samotné fotografie. Soubory fotografií zálohuj zvlášť. Před obnovou
+synchronizuj frontu. Obnova po potvrzení nahradí celý deník, proto ověř,
+že se stáhla kopie původních dat. Při souběžné změně se obnova odmítne.
+
 Osobní deník ochutnávek kávy propojený s kalkulačkou poměrů a extrakce.
 Appka je stavěná primárně na **espresso** z pákového kávovaru
 (Flair 58+ 2) a ručního mlýnku (1Zpresso J-Ultra); filtrová příprava je
