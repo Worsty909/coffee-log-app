@@ -152,6 +152,7 @@ model Bag {
   beanId String
   bean Bean @relation(fields: [beanId], references: [id], onDelete: Cascade)
   grams Int
+  adjustment Float @default(0)
   priceHaler Int?
   openedAt DateTime @default(now())
   frozen Boolean @default(false)

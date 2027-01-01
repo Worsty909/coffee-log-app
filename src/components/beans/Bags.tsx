@@ -1,4 +1,4 @@
-import { addBag, changeBag } from "@/lib/actions/bags";
+import { addBag, changeBag, updateRemaining, deleteBag } from "@/lib/actions/bags";
 import { prisma } from "@/lib/prisma";
 import { stock } from "@/lib/stock";
 
@@ -19,6 +19,26 @@ export async function Bags({ beanId }: { beanId: string }) {
           {!b.archived && !b.frozen && <button className="btn btn-sm btn-secondary" name="state" value="frozen">Do mrazáku</button>}
           {!b.archived && <button className="btn btn-sm btn-secondary" name="state" value="archived">Archivovat</button>}
         </form>
+        <div className="flex flex-wrap gap-3" key={remaining}>
+          <details>
+            <summary className="cursor-pointer text-amber-500">Upravit zůstatek</summary>
+            <form action={updateRemaining.bind(null, beanId, b.id)} className="mt-2 space-y-2">
+              <label>Zbývá (g)
+                <input className="input" type="number" name="remaining" min="0" max={b.grams}
+                  step="0.01" required defaultValue={Math.max(0, remaining)} />
+              </label>
+              <p>Pro spotřebované balení zadej 0 g.</p>
+              <button className="btn btn-sm btn-primary">Uložit zůstatek</button>
+            </form>
+          </details>
+          <details>
+            <summary className="cursor-pointer text-red-500">Smazat balení</summary>
+            <form action={deleteBag.bind(null, beanId, b.id)} className="mt-2 space-y-2">
+              <p>Opravdu smazat balení? Přípravy zůstanou v historii, ale ztratí údaj o ceně. Pro zachování ceny nastav zůstatek na 0 g.</p>
+              <button className="btn btn-sm btn-secondary text-red-500">Ano, smazat balení</button>
+            </form>
+          </details>
+        </div>
       </div>;
     })}
     <details>

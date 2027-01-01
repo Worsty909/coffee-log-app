@@ -1,3 +1,4 @@
+import { stock } from "@/lib/stock";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { guard, readJson, reply } from "@/lib/offline/http";
@@ -13,9 +14,10 @@ export async function GET(request: Request) {
       select: { id: true, name: true, kind: true, defaultDoseGrams: true, defaultRatio: true } }),
     prisma.pressureProfile.findMany({ select: { id: true, methodId: true, name: true } }),
     prisma.bag.findMany({ where: { frozen: false, archived: false },
-      select: { id: true, beanId: true, grams: true, openedAt: true } }),
+      include: { recipes: { select: { doseGrams: true } } } }),
   ]);
-  return reply({ beans, methods, profiles, bags });
+  return reply({ beans, methods, profiles, bags: bags.filter(b => stock(b).remaining > 0)
+    .map(({ id, beanId, grams, openedAt }) => ({ id, beanId, grams, openedAt })) });
 }
 
 export async function POST(request: Request) {

@@ -34,7 +34,7 @@ const data = z.strictObject({
   })),
   bags: z.array(z.strictObject({
     id, beanId: id, grams: z.int().min(1).max(100000), priceHaler: z.int().min(0).max(100000000).nullable(),
-    openedAt: date, frozen: z.boolean(), archived: z.boolean(),
+    adjustment: z.number().optional(), openedAt: date, frozen: z.boolean(), archived: z.boolean(),
   })),
   methods: z.array(z.strictObject({
     ...base, ...defaults, kind: z.enum(["ESPRESSO","FILTER"]), defaultRatio: positive,
